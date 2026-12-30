@@ -1,0 +1,32 @@
+{
+  "aliases": {
+    "helpdesk-default": {
+      "primary": "gpt-4o-mini",
+      "fallback": "llama3.2-local"
+    },
+    "helpdesk-fast": {
+      "primary": "gemini-2.5-flash",
+      "fallback": "llama3.2-local"
+    }
+  },
+  "keys": [
+    {
+      "api_key": "sk-ai-helpdesk-001",
+      "owner": "IT Helpdesk Team",
+      "rpm_limit": 10,
+      "token_budget": 1000
+    },
+    {
+      "api_key": "sk-ai-intern-002",
+      "owner": "Intern Sandbox (Low Cap)",
+      "rpm_limit": 3,
+      "token_budget": 75
+    },
+    {
+      "api_key": "sk-ai-cron-003",
+      "owner": "Daily Digest Cron",
+      "rpm_limit": 5,
+      "token_budget": 500
+    }
+  ]
+}

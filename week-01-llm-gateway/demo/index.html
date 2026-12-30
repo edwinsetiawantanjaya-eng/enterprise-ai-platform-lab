@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Week 01 Demo - Mini LLM Gateway</title>
+  <style>
+    :root {
+      --bg: #f8fafc; --card: #ffffff; --ink: #0f172a; --muted: #64748b;
+      --border: #e2e8f0; --blue: #2563eb; --blue-soft: #eff6ff;
+      --teal: #0d9488; --teal-soft: #f0fdfa; --amber: #d97706;
+      --amber-soft: #fffbeb; --red: #dc2626; --red-soft: #fef2f2;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: "Segoe UI", system-ui, sans-serif; background: var(--bg); color: var(--ink); }
+    .wrap { max-width: 1120px; margin: 0 auto; padding: 24px; }
+    header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+    h1 { margin: 0; font-size: 22px; }
+    .sub { color: var(--muted); font-size: 13px; margin-top: 4px; }
+    .grid { display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 18px; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 18px; }
+    .card h2 { margin: 0 0 12px 0; font-size: 15px; }
+    label { display: block; font-size: 12px; font-weight: 600; color: var(--muted); margin: 10px 0 4px; }
+    select, textarea, input[type="text"] {
+      width: 100%; padding: 9px 10px; border: 1px solid var(--border); border-radius: 7px;
+      font-family: inherit; font-size: 13px; background: #fff;
+    }
+    textarea { min-height: 76px; resize: vertical; }
+    .row { display: flex; gap: 10px; align-items: center; margin-top: 12px; }
+    button {
+      padding: 9px 16px; border-radius: 7px; border: 1px solid transparent; font-weight: 600;
+      font-size: 13px; cursor: pointer;
+    }
+    .btn-primary { background: var(--blue); color: #fff; }
+    .btn-secondary { background: #fff; border-color: var(--border); color: var(--ink); }
+    .toggle { display: flex; align-items: center; gap: 8px; font-size: 13px; cursor: pointer; margin-top: 10px; }
+    .result {
+      margin-top: 14px; padding: 12px; border-radius: 8px; border: 1px solid var(--border);
+      background: var(--bg); font-size: 13px; white-space: pre-wrap;
+    }
+    .badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; }
+    .b-ok { background: var(--teal-soft); color: var(--teal); }
+    .b-warn { background: var(--amber-soft); color: var(--amber); }
+    .b-err { background: var(--red-soft); color: var(--red); }
+    .key-item { border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; margin-bottom: 10px; }
+    .bar-bg { height: 8px; background: var(--border); border-radius: 99px; overflow: hidden; margin-top: 6px; }
+    .bar-fill { height: 100%; background: var(--blue); transition: width 0.25s; }
+    .bar-fill.danger { background: var(--red); }
+    table { width: 100%; border-collapse: collapse; font-size: 12px; margin-top: 8px; }
+    th, td { text-align: left; padding: 8px; border-bottom: 1px solid var(--border); font-variant-numeric: tabular-nums; }
+    th { color: var(--muted); background: var(--bg); }
+    .mono { font-family: Consolas, monospace; font-size: 12px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <h1>Mini LLM Gateway Playground</h1>
+        <div class="sub">Week 01 Live Demo | OpenAI-Compatible Proxy (:8010/v1/chat/completions)</div>
+      </div>
+      <button class="btn-secondary" onclick="resetDemo()">Reset Demo Logs & Limits</button>
+    </header>
+
+    <div class="grid">
+      <div class="card">
+        <h2>1. Send Gateway Request</h2>
+        <label for="apiKey">Virtual API Key (Authorization: Bearer)</label>
+        <select id="apiKey"></select>
+
+        <label for="modelAlias">Model Alias</label>
+        <select id="modelAlias">
+          <option value="helpdesk-default">helpdesk-default (primary: gpt-4o-mini -> fallback: llama3.2-local)</option>
+          <option value="helpdesk-fast">helpdesk-fast (primary: gemini-2.5-flash -> fallback: llama3.2-local)</option>
+        </select>
+
+        <label for="prompt">User Prompt</label>
+        <textarea id="prompt">How do I reset my corporate VPN password?</textarea>
+
+        <label class="toggle">
+          <input type="checkbox" id="simDown" />
+          <span><strong>Simulate Primary Provider Down (503)</strong> to trigger Auto-Fallback</span>
+        </label>
+
+        <div class="row">
+          <button class="btn-primary" onclick="sendRequest()">Send /v1/chat/completions</button>
+          <span id="statusBadge"></span>
+        </div>
+
+        <div id="responseBox" class="result">Click "Send" to test routing, budget, and fallback...</div>
+      </div>
+
+      <div class="card">
+        <h2>2. Virtual Keys & Token Budgets</h2>
+        <div id="keysPanel"></div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top: 18px;">
+      <h2>3. SQLite Usage Audit Logs (Latest 20)</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Time (UTC)</th>
+            <th>Virtual Key</th>
+            <th>Requested Alias</th>
+            <th>Served Model</th>
+            <th>Fallback</th>
+            <th>Tokens</th>
+            <th>Latency</th>
+          </tr>
+        </thead>
+        <tbody id="logsBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <script>
+    async function loadState() {
+      const [keysRes, logsRes] = await Promise.all([fetch('/admin/keys'), fetch('/admin/logs')]);
+      const keysData = await keysRes.json();
+      const logsData = await logsRes.json();
+
+      const sel = document.getElementById('apiKey');
+      const prev = sel.value;
+      sel.innerHTML = keysData.keys.map(k =>
+        `<option value="${k.api_key}">${k.api_key} (${k.owner})</option>`
+      ).join('') + `<option value="sk-ai-invalid-999">sk-ai-invalid-999 (Test 401 Unauthorized)</option>`;
+      if (prev) sel.value = prev;
+
+      document.getElementById('keysPanel').innerHTML = keysData.keys.map(k => {
+        const pct = Math.min(100, Math.round((k.used_tokens / k.token_budget) * 100));
+        return `
+          <div class="key-item">
+            <div style="display:flex;justify-content:space-between;">
+              <strong class="mono">${k.api_key}</strong>
+              <span class="badge ${pct >= 100 ? 'b-err' : 'b-ok'}">${k.used_tokens} / ${k.token_budget} tokens</span>
+            </div>
+            <div style="font-size:12px;color:#64748b;margin-top:2px;">${k.owner} | RPM Limit: ${k.rpm_limit}/min</div>
+            <div class="bar-bg"><div class="bar-fill ${pct >= 100 ? 'danger' : ''}" style="width:${pct}%"></div></div>
+          </div>`;
+      }).join('');
+
+      document.getElementById('logsBody').innerHTML = logsData.logs.length
+        ? logsData.logs.map(l => `
+          <tr>
+            <td class="mono">${l.ts}</td>
+            <td class="mono">${l.api_key}</td>
+            <td>${l.requested_model}</td>
+            <td class="mono">${l.served_model}</td>
+            <td>${l.fallback_used ? '<span class="badge b-warn">FALLBACK</span>' : '<span class="badge b-ok">PRIMARY</span>'}</td>
+            <td class="mono">${l.total_tokens}</td>
+            <td class="mono">${l.latency_ms} ms</td>
+          </tr>`).join('')
+        : '<tr><td colspan="7" style="color:#64748b;text-align:center;">No requests logged yet.</td></tr>';
+    }
+
+    async function sendRequest() {
+      const apiKey = document.getElementById('apiKey').value;
+      const model = document.getElementById('modelAlias').value;
+      const content = document.getElementById('prompt').value;
+      const simulateDown = document.getElementById('simDown').checked;
+      const badge = document.getElementById('statusBadge');
+      const box = document.getElementById('responseBox');
+
+      const res = await fetch('/v1/chat/completions', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${apiKey}`,
+          'X-Simulate-Primary-Down': simulateDown ? 'true' : 'false'
+        },
+        body: JSON.stringify({ model, messages: [{ role: 'user', content }], simulate_primary_down: simulateDown })
+      });
+
+      const data = await res.json();
+      if (!res.ok) {
+        badge.innerHTML = `<span class="badge b-err">HTTP ${res.status}</span>`;
+        box.textContent = JSON.stringify(data, null, 2);
+      } else {
+        const fb = data.gateway_meta.fallback_used;
+        badge.innerHTML = fb
+          ? `<span class="badge b-warn">HTTP 200 (FALLBACK -> ${data.model})</span>`
+          : `<span class="badge b-ok">HTTP 200 (${data.model})</span>`;
+        box.textContent = data.choices[0].message.content + "\n\nMeta:\n" + JSON.stringify(data.gateway_meta, null, 2);
+      }
+      await loadState();
+    }
+
+    async function resetDemo() {
+      await fetch('/admin/reset', { method: 'POST' });
+      document.getElementById('statusBadge').innerHTML = '';
+      document.getElementById('responseBox').textContent = 'Demo logs and rate limits cleared.';
+      await loadState();
+    }
+
+    loadState();
+  </script>
+</body>
+</html>
