@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Week 04 Demo - Mini ReAct AI Agent</title>
+  <style>
+    :root { --bg:#f8fafc; --card:#fff; --ink:#0f172a; --muted:#64748b; --border:#e2e8f0; --blue:#2563eb; --blue-soft:#eff6ff; --teal:#0d9488; --teal-soft:#f0fdfa; --amber:#d97706; --amber-soft:#fffbeb; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:"Segoe UI",system-ui,sans-serif; background:var(--bg); color:var(--ink); }
+    .wrap { max-width:1160px; margin:0 auto; padding:24px; }
+    header { display:flex; justify-content:space-between; align-items:center; margin-bottom:18px; }
+    h1 { margin:0; font-size:22px; }
+    .sub { color:var(--muted); font-size:13px; margin-top:4px; }
+    .grid { display:grid; grid-template-columns:1fr 1fr; gap:18px; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:10px; padding:18px; }
+    h2 { margin:0 0 12px; font-size:15px; }
+    .chat-log { height:330px; overflow:auto; border:1px solid var(--border); border-radius:8px; padding:12px; background:var(--bg); margin-bottom:12px; }
+    .msg { padding:9px 12px; border-radius:8px; margin-bottom:8px; font-size:13px; white-space:pre-wrap; }
+    .u { background:var(--blue); color:#fff; margin-left:40px; }
+    .a { background:#fff; border:1px solid var(--border); margin-right:30px; }
+    input { width:100%; padding:9px 10px; border:1px solid var(--border); border-radius:7px; font-size:13px; }
+    .row { display:flex; gap:8px; margin-top:8px; flex-wrap:wrap; }
+    button { padding:8px 14px; border-radius:7px; border:1px solid transparent; font-weight:600; font-size:12px; cursor:pointer; }
+    .btn-p { background:var(--blue); color:#fff; }
+    .btn-s { background:#fff; border-color:var(--border); color:var(--ink); }
+    .trace-item { border:1px solid var(--border); border-radius:8px; padding:10px; margin-bottom:8px; font-size:12px; background:var(--bg); }
+    .tag { display:inline-block; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:700; text-transform:uppercase; background:var(--teal-soft); color:var(--teal); }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <h1>Mini Helpdesk ReAct AI Agent</h1>
+        <div class="sub">Week 04 Live Demo | Think -> Act -> Observe Loop, Memory & Guardrails (:8013)</div>
+      </div>
+      <button class="btn-s" onclick="resetChat()">Reset Session Memory</button>
+    </header>
+    <div class="grid">
+      <div class="card">
+        <h2>1. Agent Chat</h2>
+        <div id="chatLog" class="chat-log"></div>
+        <input id="msgInput" placeholder="Ask about TKT-101, VPN Error 809, MFA, or test off-topic..." onkeydown="if(event.key==='Enter')sendMsg()" />
+        <div class="row">
+          <button class="btn-p" onclick="sendMsg()">Send</button>
+          <button class="btn-s" onclick="quick('Check TKT-101 and tell me how to fix VPN Error 809')">Multi-Tool Demo</button>
+          <button class="btn-s" onclick="quick('What is the status of that ticket again?')">Memory Follow-up</button>
+          <button class="btn-s" onclick="quick('Recommend a crypto stock to buy')">Guardrail Test</button>
+        </div>
+      </div>
+      <div class="card">
+        <h2>2. Live ReAct Reasoning Trace</h2>
+        <div id="traceBox" style="max-height:420px;overflow:auto;">Send a message to inspect Thought -> Tool -> Observation steps...</div>
+      </div>
+    </div>
+  </div>
+  <script>
+    function quick(text) { document.getElementById('msgInput').value = text; sendMsg(); }
+    async function sendMsg() {
+      const inp = document.getElementById('msgInput');
+      const message = inp.value.trim();
+      if (!message) return;
+      inp.value = '';
+      const log = document.getElementById('chatLog');
+      log.innerHTML += `<div class="msg u">${message}</div>`;
+      const res = await fetch('/agent/chat', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({ session_id:'demo-1', message, max_steps:4 }) });
+      const data = await res.json();
+      log.innerHTML += `<div class="msg a">${data.answer}</div>`;
+      log.scrollTop = log.scrollHeight;
+      document.getElementById('traceBox').innerHTML = data.trace.map(t => `
+        <div class="trace-item">
+          <span class="tag">Step ${t.step}: ${t.type}</span>
+          ${t.tool ? `<div style="margin-top:4px;font-family:Consolas,monospace;"><strong>${t.tool}</strong>(${JSON.stringify(t.args)})</div>` : ''}
+          <div style="margin-top:4px;">${t.observation || t.detail}</div>
+        </div>`).join('');
+    }
+    async function resetChat() {
+      await fetch('/admin/reset', { method:'POST' });
+      document.getElementById('chatLog').innerHTML = '';
+      document.getElementById('traceBox').textContent = 'Session memory cleared.';
+    }
+  </script>
+</body>
+</html>

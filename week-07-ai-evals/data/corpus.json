@@ -1,0 +1,7 @@
+[
+  {"doc_id": "SOP-VPN-01", "text": "VPN Error 809 troubleshooting: check UDP port 51820, clear client DNS cache, and re-authenticate WireGuard MFA. P2 response SLA is 4 hours."},
+  {"doc_id": "SOP-IAM-02", "text": "SSO passwords expire every 90 days. Accounts lock after 5 failed login attempts for 15 minutes. Lost MFA phone requires video badge verification for a 1-hour bypass code."},
+  {"doc_id": "SOP-PROC-03", "text": "Software engineers qualify for the 32GB RAM 1TB NVMe SSD developer laptop tier with Department Head sign-off. Hardware refresh cycle is 36 months. Accidental damage needs report within 48 hours."},
+  {"doc_id": "SOP-SEC-04", "text": "Report phishing via Report Phish button or security-alerts@example.internal. For suspected ransomware, disconnect Wi-Fi and Ethernet without powering off. P1 SOC SLA is 15 minutes."},
+  {"doc_id": "SOP-ONB-05", "text": "HR submits New Hire Form 5 business days before start date. Install VS Code, Python, Git, Docker from Internal Software Catalog. Local admin uses 2-hour JIT elevation."}
+]

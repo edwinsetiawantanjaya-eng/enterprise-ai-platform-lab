@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Week 06 Demo - AI Cronjobs & Idempotency</title>
+  <style>
+    :root { --bg:#f8fafc; --card:#fff; --ink:#0f172a; --muted:#64748b; --border:#e2e8f0; --blue:#2563eb; --teal:#0d9488; --teal-soft:#f0fdfa; --amber:#d97706; --amber-soft:#fffbeb; --red:#dc2626; --red-soft:#fef2f2; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:"Segoe UI",system-ui,sans-serif; background:var(--bg); color:var(--ink); }
+    .wrap { max-width:1120px; margin:0 auto; padding:24px; }
+    header { display:flex; justify-content:space-between; align-items:center; margin-bottom:18px; }
+    h1 { margin:0; font-size:22px; }
+    .sub { color:var(--muted); font-size:13px; margin-top:4px; }
+    .grid { display:grid; grid-template-columns:1fr 1fr; gap:18px; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:10px; padding:18px; }
+    h2 { margin:0 0 12px; font-size:15px; }
+    select { width:100%; padding:8px; border:1px solid var(--border); border-radius:7px; font-size:13px; }
+    label.chk { display:flex; align-items:center; gap:8px; font-size:13px; margin-top:10px; cursor:pointer; }
+    button { margin-top:12px; padding:9px 15px; border-radius:7px; border:1px solid transparent; font-weight:600; font-size:12px; cursor:pointer; }
+    .btn-p { background:var(--blue); color:#fff; }
+    .btn-s { background:#fff; border-color:var(--border); color:var(--ink); }
+    pre { background:var(--bg); border:1px solid var(--border); border-radius:8px; padding:12px; font-size:12px; white-space:pre-wrap; max-height:300px; overflow:auto; }
+    table { width:100%; border-collapse:collapse; font-size:12px; }
+    th, td { text-align:left; padding:8px; border-bottom:1px solid var(--border); font-family:Consolas,monospace; }
+    th { background:var(--bg); color:var(--muted); font-family:"Segoe UI",sans-serif; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <h1>AI Cronjobs & Daily Digest Runner</h1>
+        <div class="sub">Week 06 Live Demo | Schedule (0 8 * * 1-5), Idempotency & Bounded Retries (:8015)</div>
+      </div>
+      <button class="btn-s" onclick="resetAll()">Reset Job History</button>
+    </header>
+    <div class="grid">
+      <div class="card">
+        <h2>1. Trigger Scheduled Job (Manual Demo)</h2>
+        <select id="runDate">
+          <option value="2026-12-30">2026-12-30 (3 incidents, 1 P1)</option>
+          <option value="2026-12-31">2026-12-31 (2 incidents, 0 P1)</option>
+        </select>
+        <label class="chk"><input type="checkbox" id="failOnce" /> Simulate transient 503 on Attempt 1 (test Retry)</label>
+        <label class="chk"><input type="checkbox" id="failAll" /> Simulate total upstream outage (test Dead-Letter)</label>
+        <label class="chk"><input type="checkbox" id="forceRun" /> Force re-run (bypass Idempotency)</label>
+        <button class="btn-p" onclick="triggerJob()">Run Daily Digest Job</button>
+        <div id="statusMsg" style="margin-top:10px;font-size:13px;font-weight:600;"></div>
+      </div>
+      <div class="card">
+        <h2>2. Generated Report Output Sink (Markdown)</h2>
+        <pre id="reportBox">Click "Run Daily Digest Job" twice for the same date to verify Idempotency...</pre>
+      </div>
+    </div>
+    <div class="card" style="margin-top:18px;">
+      <h2>3. SQLite Job Execution History</h2>
+      <table>
+        <thead><tr><th>Job Key</th><th>Status</th><th>Attempts</th><th>Incidents</th><th>Error</th><th>Timestamp</th></tr></thead>
+        <tbody id="histBody"></tbody>
+      </table>
+    </div>
+  </div>
+  <script>
+    async function loadHistory() {
+      const data = await (await fetch('/jobs/history')).json();
+      document.getElementById('histBody').innerHTML = data.runs.length
+        ? data.runs.map(r => `<tr><td>${r.job_key}</td><td>${r.status}</td><td>${r.attempts}</td><td>${r.incident_count}</td><td>${r.error_detail || '-'}</td><td>${r.created_at}</td></tr>`).join('')
+        : '<tr><td colspan="6" style="text-align:center;color:#64748b;">No job runs yet.</td></tr>';
+    }
+    async function triggerJob() {
+      const body = {
+        run_date: document.getElementById('runDate').value,
+        simulate_first_attempt_fail: document.getElementById('failOnce').checked,
+        simulate_total_outage: document.getElementById('failAll').checked,
+        force: document.getElementById('forceRun').checked
+      };
+      const data = await (await fetch('/jobs/run-daily-digest', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(body) })).json();
+      document.getElementById('statusMsg').textContent = `Status: ${data.status} | Attempts: ${data.attempts}`;
+      document.getElementById('reportBox').textContent = data.report_md || data.error || data.message || '';
+      await loadHistory();
+    }
+    async function resetAll() {
+      await fetch('/admin/reset', { method:'POST' });
+      document.getElementById('statusMsg').textContent = '';
+      document.getElementById('reportBox').textContent = 'Job history cleared.';
+      await loadHistory();
+    }
+    loadHistory();
+  </script>
+</body>
+</html>

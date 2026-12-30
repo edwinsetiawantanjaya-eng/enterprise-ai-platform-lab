@@ -1,0 +1,15 @@
+name: incident_escalation
+description: Classify IT incident, draft executive brief, pause for manager approval, then notify.
+steps:
+  - id: classify_severity
+    type: script
+    description: Determine priority (P1/P2/P3) from incident keywords.
+  - id: draft_summary
+    type: agent
+    description: Draft concise escalation brief for IT management.
+  - id: manager_approval
+    type: gate
+    description: Pause workflow until IT Manager approves or rejects escalation.
+  - id: send_escalation
+    type: action
+    description: Dispatch approved escalation alert to Incident Response channel.

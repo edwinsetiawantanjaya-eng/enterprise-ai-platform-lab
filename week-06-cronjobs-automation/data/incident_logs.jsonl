@@ -1,0 +1,5 @@
+{"date": "2026-12-30", "time": "08:12", "service": "vpn-gateway", "severity": "P1", "message": "Packet loss spike 38% on WireGuard node-02"}
+{"date": "2026-12-30", "time": "09:45", "service": "sso-iam", "severity": "P2", "message": "14 employees triggered account lockout after password rotation"}
+{"date": "2026-12-30", "time": "11:20", "service": "mail-relay", "severity": "P3", "message": "2 suspected phishing emails quarantined by SOC filter"}
+{"date": "2026-12-31", "time": "07:50", "service": "vpn-gateway", "severity": "P2", "message": "Elevated latency 240ms on ISP link B"}
+{"date": "2026-12-31", "time": "10:05", "service": "git-runner", "severity": "P3", "message": "CI runner disk usage crossed 82% threshold"}

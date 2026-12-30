@@ -1,0 +1,24 @@
+{
+  "sops": [
+    {
+      "doc_id": "SOP-VPN-01",
+      "keywords": ["vpn", "809", "wireguard", "remote"],
+      "content": "VPN Error 809 fix: verify UDP port 51820 is open, clear DNS cache, and re-authenticate MFA. Escalation SLA is 4 hours (P2)."
+    },
+    {
+      "doc_id": "SOP-IAM-02",
+      "keywords": ["password", "mfa", "locked", "sso", "login"],
+      "content": "Locked SSO accounts auto-unlock after 15 minutes. For lost MFA phones, join IT Helpdesk video verification for a 1-hour bypass code."
+    },
+    {
+      "doc_id": "SOP-PROC-03",
+      "keywords": ["laptop", "hardware", "macbook", "32gb", "refresh"],
+      "content": "Engineering tier laptop is 32GB RAM / 1TB NVMe SSD with Department Head sign-off. Refresh cycle is 36 months."
+    }
+  ],
+  "tickets": {
+    "TKT-101": {"status": "In Progress", "priority": "P2", "owner": "Network Operations", "summary": "VPN Error 809 on home Wi-Fi"},
+    "TKT-102": {"status": "Open", "priority": "P1", "owner": "Identity & Access", "summary": "Lost MFA phone temporary bypass"},
+    "TKT-103": {"status": "Waiting Manager Approval", "priority": "P3", "owner": "IT Asset Management", "summary": "32GB developer laptop refresh"}
+  }
+}

@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Week 02 Demo - RAG & Chunking Playground</title>
+  <style>
+    :root { --bg:#f8fafc; --card:#fff; --ink:#0f172a; --muted:#64748b; --border:#e2e8f0; --blue:#2563eb; --teal:#0d9488; --teal-soft:#f0fdfa; --amber-soft:#fffbeb; --amber:#d97706; }
+    * { box-sizing: border-box; }
+    body { margin:0; font-family:"Segoe UI",system-ui,sans-serif; background:var(--bg); color:var(--ink); }
+    .wrap { max-width:1180px; margin:0 auto; padding:24px; }
+    h1 { margin:0; font-size:22px; }
+    .sub { color:var(--muted); font-size:13px; margin:4px 0 18px; }
+    .grid { display:grid; grid-template-columns:1fr 1fr; gap:18px; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:10px; padding:18px; }
+    h2 { margin:0 0 12px; font-size:15px; }
+    label { display:block; font-size:12px; font-weight:600; color:var(--muted); margin:10px 0 4px; }
+    select, input { width:100%; padding:8px 10px; border:1px solid var(--border); border-radius:7px; font-size:13px; }
+    .row { display:flex; gap:10px; }
+    button { margin-top:12px; padding:9px 16px; border:none; border-radius:7px; background:var(--blue); color:#fff; font-weight:600; cursor:pointer; }
+    .chunk { border:1px solid var(--border); border-radius:8px; padding:10px; margin-top:10px; font-size:12px; background:var(--bg); }
+    .badge { display:inline-block; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:700; background:var(--teal-soft); color:var(--teal); }
+    .answer { margin-top:14px; padding:12px; border-radius:8px; border:1px solid var(--teal); background:var(--teal-soft); font-size:13px; white-space:pre-wrap; }
+    .mono { font-family:Consolas,monospace; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>RAG & Chunking Playground</h1>
+    <div class="sub">Week 02 Live Demo | Compare Fixed vs. Section Chunking & BM25 / Vector / Hybrid RRF (:8011)</div>
+    <div class="grid">
+      <div class="card">
+        <h2>1. Inspect Chunking Strategy</h2>
+        <div class="row">
+          <div style="flex:1"><label>Strategy</label><select id="strategy" onchange="loadChunks()"><option value="section">Section / Markdown (##)</option><option value="fixed">Fixed-Size Window</option></select></div>
+          <div style="flex:1"><label>Chunk Size (Fixed)</label><input id="chunkSize" type="number" value="220" /></div>
+          <div style="flex:1"><label>Overlap (Fixed)</label><input id="overlap" type="number" value="40" /></div>
+        </div>
+        <button onclick="loadChunks()">Preview Chunks</button>
+        <div id="chunkStats" style="margin-top:10px;font-size:12px;color:#64748b;"></div>
+        <div id="chunksList" style="max-height:430px;overflow:auto;"></div>
+      </div>
+
+      <div class="card">
+        <h2>2. Hybrid Retrieval & Grounded Answer</h2>
+        <label>Ask Internal IT SOP</label>
+        <input id="query" value="How do I fix VPN Error 809?" />
+        <div class="row">
+          <div style="flex:1"><label>Search Mode</label><select id="mode"><option value="hybrid_rrf">Hybrid RRF (BM25 + Vector)</option><option value="bm25">BM25 Only</option><option value="vector">Vector Only</option></select></div>
+          <div style="flex:1"><label>Department Filter</label><select id="dept"><option value="all">All Departments</option><option value="network">network</option><option value="identity">identity</option><option value="procurement">procurement</option><option value="security">security</option><option value="helpdesk">helpdesk</option></select></div>
+        </div>
+        <button onclick="runSearch()">Run RAG Search</button>
+        <div id="answerBox"></div>
+        <div id="hitsBox"></div>
+      </div>
+    </div>
+  </div>
+  <script>
+    async function loadChunks() {
+      const strategy = document.getElementById('strategy').value;
+      const chunk_size = Number(document.getElementById('chunkSize').value);
+      const overlap = Number(document.getElementById('overlap').value);
+      const res = await fetch('/rag/chunk-preview', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({strategy, chunk_size, overlap}) });
+      const data = await res.json();
+      document.getElementById('chunkStats').textContent = `Documents: ${data.total_docs} | Chunks produced: ${data.total_chunks}`;
+      document.getElementById('chunksList').innerHTML = data.chunks.map(c =>
+        `<div class="chunk"><span class="badge mono">${c.chunk_id}</span> <span class="badge">${c.department}</span> <strong>${c.section}</strong><div style="margin-top:6px;">${c.text}</div></div>`
+      ).join('');
+    }
+    async function runSearch() {
+      const body = {
+        query: document.getElementById('query').value,
+        strategy: document.getElementById('strategy').value,
+        mode: document.getElementById('mode').value,
+        department: document.getElementById('dept').value,
+        chunk_size: Number(document.getElementById('chunkSize').value),
+        overlap: Number(document.getElementById('overlap').value),
+      };
+      const res = await fetch('/rag/search', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(body) });
+      const data = await res.json();
+      document.getElementById('answerBox').innerHTML = `<div class="answer"><strong>Grounded: ${data.grounded}</strong> | Citations: <span class="mono">${data.citations.join(', ') || 'none'}</span>\n\n${data.answer}</div>`;
+      document.getElementById('hitsBox').innerHTML = data.results.map(r =>
+        `<div class="chunk"><span class="badge mono">${r.chunk_id}</span> <span class="mono">score=${r.score} (bm25=${r.bm25}, vec=${r.vector})</span><div style="margin-top:6px;">${r.text}</div></div>`
+      ).join('');
+    }
+    loadChunks();
+  </script>
+</body>
+</html>

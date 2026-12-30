@@ -1,0 +1,26 @@
+[
+  {
+    "ticket_id": "TKT-101",
+    "title": "VPN Error 809 on home Wi-Fi",
+    "status": "In Progress",
+    "priority": "P2",
+    "assigned_team": "Network Operations",
+    "requester": "alice@example.internal"
+  },
+  {
+    "ticket_id": "TKT-102",
+    "title": "MFA phone lost - request temporary bypass",
+    "status": "Open",
+    "priority": "P1",
+    "assigned_team": "Identity & Access",
+    "requester": "budi@example.internal"
+  },
+  {
+    "ticket_id": "TKT-103",
+    "title": "Engineering 32GB laptop refresh",
+    "status": "Waiting Manager Approval",
+    "priority": "P3",
+    "assigned_team": "IT Asset Management",
+    "requester": "citra@example.internal"
+  }
+]

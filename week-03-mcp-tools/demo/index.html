@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Week 03 Demo - Mini MCP Tool Server</title>
+  <style>
+    :root { --bg:#f8fafc; --card:#fff; --ink:#0f172a; --muted:#64748b; --border:#e2e8f0; --purple:#7c3aed; --purple-soft:#f5f3ff; --teal:#0d9488; --teal-soft:#f0fdfa; --amber:#d97706; --amber-soft:#fffbeb; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:"Segoe UI",system-ui,sans-serif; background:var(--bg); color:var(--ink); }
+    .wrap { max-width:1120px; margin:0 auto; padding:24px; }
+    header { display:flex; justify-content:space-between; align-items:center; margin-bottom:18px; }
+    h1 { margin:0; font-size:22px; }
+    .sub { color:var(--muted); font-size:13px; margin-top:4px; }
+    .grid { display:grid; grid-template-columns:1fr 1fr; gap:18px; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:10px; padding:18px; }
+    h2 { margin:0 0 12px; font-size:15px; }
+    label { display:block; font-size:12px; font-weight:600; color:var(--muted); margin:10px 0 4px; }
+    select, textarea, input { width:100%; padding:8px 10px; border:1px solid var(--border); border-radius:7px; font-size:13px; font-family:Consolas,monospace; }
+    textarea { min-height:86px; }
+    button { margin-top:10px; padding:9px 15px; border-radius:7px; border:1px solid transparent; font-weight:600; cursor:pointer; }
+    .btn-p { background:var(--purple); color:#fff; }
+    .btn-s { background:#fff; border-color:var(--border); color:var(--ink); }
+    pre { background:var(--bg); border:1px solid var(--border); border-radius:8px; padding:10px; font-size:12px; overflow:auto; }
+    .badge { padding:2px 8px; border-radius:999px; font-size:11px; font-weight:700; }
+    .ro { background:var(--teal-soft); color:var(--teal); }
+    .wr { background:var(--amber-soft); color:var(--amber); }
+    table { width:100%; border-collapse:collapse; font-size:12px; margin-top:8px; }
+    th, td { text-align:left; padding:8px; border-bottom:1px solid var(--border); font-family:Consolas,monospace; }
+    th { background:var(--bg); color:var(--muted); font-family:"Segoe UI",sans-serif; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <h1>Mini MCP Tool Server</h1>
+        <div class="sub">Week 03 Live Demo | Schema Discovery, Validated Execution & JSONL Audit (:8012)</div>
+      </div>
+      <button class="btn-s" onclick="resetDemo()">Reset Audit & Drafts</button>
+    </header>
+    <div class="grid">
+      <div class="card">
+        <h2>1. Execute MCP Tool</h2>
+        <label>Tool Name</label>
+        <select id="toolSel" onchange="prefillArgs()"></select>
+        <label>Arguments (JSON)</label>
+        <textarea id="argsBox"></textarea>
+        <button class="btn-p" onclick="runTool()">POST /mcp/execute</button>
+        <pre id="outBox">Select a tool and click Execute...</pre>
+      </div>
+      <div class="card">
+        <h2>2. Tool Catalog (GET /mcp/tools)</h2>
+        <div id="catalogBox"></div>
+      </div>
+    </div>
+    <div class="card" style="margin-top:18px;">
+      <h2>3. Append-Only JSONL Audit Log (GET /admin/audit)</h2>
+      <table>
+        <thead><tr><th>Timestamp (UTC)</th><th>Caller</th><th>Tool</th><th>Arguments</th><th>Status</th><th>Latency</th></tr></thead>
+        <tbody id="auditBody"></tbody>
+      </table>
+    </div>
+  </div>
+  <script>
+    const SAMPLES = {
+      search_sop: { query: "VPN Error 809" },
+      check_ticket_status: { ticket_id: "TKT-101" },
+      create_draft_ticket: { title: "VPN keeps disconnecting on MacOS", priority: "P2" }
+    };
+    function prefillArgs() {
+      const t = document.getElementById('toolSel').value;
+      document.getElementById('argsBox').value = JSON.stringify(SAMPLES[t] || {}, null, 2);
+    }
+    async function loadAll() {
+      const [tRes, aRes] = await Promise.all([fetch('/mcp/tools'), fetch('/admin/audit')]);
+      const tData = await tRes.json();
+      const aData = await aRes.json();
+      const sel = document.getElementById('toolSel');
+      if (!sel.options.length) {
+        sel.innerHTML = tData.tools.map(t => `<option value="${t.name}">${t.name}</option>`).join('');
+        prefillArgs();
+      }
+      document.getElementById('catalogBox').innerHTML = tData.tools.map(t => `
+        <div style="border:1px solid #e2e8f0;border-radius:8px;padding:10px;margin-bottom:10px;">
+          <strong>${t.name}</strong> <span class="badge ${t.access==='read_only'?'ro':'wr'}">${t.access}</span>
+          <div style="font-size:12px;color:#64748b;margin:4px 0;">${t.description}</div>
+          <pre style="margin:0;">${JSON.stringify(t.input_schema, null, 2)}</pre>
+        </div>`).join('');
+      document.getElementById('auditBody').innerHTML = aData.events.length
+        ? aData.events.map(e => `<tr><td>${e.ts}</td><td>${e.caller}</td><td>${e.tool}</td><td>${JSON.stringify(e.arguments)}</td><td>${e.status}</td><td>${e.latency_ms} ms</td></tr>`).join('')
+        : '<tr><td colspan="6" style="text-align:center;color:#64748b;">No audit events yet.</td></tr>';
+    }
+    async function runTool() {
+      const tool = document.getElementById('toolSel').value;
+      let args = {};
+      try { args = JSON.parse(document.getElementById('argsBox').value); } catch (e) { document.getElementById('outBox').textContent = 'Invalid JSON: ' + e.message; return; }
+      const res = await fetch('/mcp/execute', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({ tool, arguments: args, caller: 'demo-ui' }) });
+      document.getElementById('outBox').textContent = `HTTP ${res.status}\n` + JSON.stringify(await res.json(), null, 2);
+      await loadAll();
+    }
+    async function resetDemo() {
+      await fetch('/admin/reset', { method:'POST' });
+      document.getElementById('outBox').textContent = 'Audit log and draft tickets reset.';
+      await loadAll();
+    }
+    loadAll();
+  </script>
+</body>
+</html>

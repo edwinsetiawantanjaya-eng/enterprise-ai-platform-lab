@@ -1,0 +1,12 @@
+{"id": "Q01", "query": "How to fix VPN Error 809?", "expected_doc_id": "SOP-VPN-01", "expected_keywords": ["51820", "dns"]}
+{"id": "Q02", "query": "What is the VPN outage SLA?", "expected_doc_id": "SOP-VPN-01", "expected_keywords": ["4 hours", "p2"]}
+{"id": "Q03", "query": "How often do SSO passwords expire?", "expected_doc_id": "SOP-IAM-02", "expected_keywords": ["90 days"]}
+{"id": "Q04", "query": "Account locked after failed login attempts", "expected_doc_id": "SOP-IAM-02", "expected_keywords": ["15 minutes", "5"]}
+{"id": "Q05", "query": "I lost my MFA phone how do I log in?", "expected_doc_id": "SOP-IAM-02", "expected_keywords": ["video", "bypass"]}
+{"id": "Q06", "query": "Specs for developer engineering laptop", "expected_doc_id": "SOP-PROC-03", "expected_keywords": ["32gb", "1tb"]}
+{"id": "Q07", "query": "Laptop hardware refresh cycle", "expected_doc_id": "SOP-PROC-03", "expected_keywords": ["36 months"]}
+{"id": "Q08", "query": "Accidental laptop damage report deadline", "expected_doc_id": "SOP-PROC-03", "expected_keywords": ["48 hours"]}
+{"id": "Q09", "query": "How to report suspicious phishing email?", "expected_doc_id": "SOP-SEC-04", "expected_keywords": ["report phish"]}
+{"id": "Q10", "query": "What to do if ransomware is suspected?", "expected_doc_id": "SOP-SEC-04", "expected_keywords": ["disconnect", "15 minutes"]}
+{"id": "Q11", "query": "When must HR submit the New Hire Form?", "expected_doc_id": "SOP-ONB-05", "expected_keywords": ["5 business days"]}
+{"id": "Q12", "query": "How to get temporary local admin rights?", "expected_doc_id": "SOP-ONB-05", "expected_keywords": ["jit", "2-hour"]}
