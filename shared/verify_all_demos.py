@@ -22,14 +22,14 @@ def load_module(name: str, rel_path: str):
 
 def verify_pptx_decks() -> None:
     decks = [
-        "00-kickoff/00-Program-Kickoff.pptx",
-        "week-01-llm-gateway/01-Week1-LLM-Gateway.pptx",
-        "week-02-rag-chunking/02-Week2-RAG-Chunking.pptx",
-        "week-03-mcp-tools/03-Week3-MCP-Tools.pptx",
-        "week-04-ai-agent/04-Week4-AI-Agents.pptx",
-        "week-05-workflow-hitl/05-Week5-Workflow-HITL.pptx",
-        "week-06-cronjobs-automation/06-Week6-Cronjobs-Automation.pptx",
-        "week-07-ai-evals/07-Week7-AI-Evals.pptx",
+        "modules/00-kickoff/00-Program-Kickoff.pptx",
+        "modules/01-llm-gateway/01-Week1-LLM-Gateway.pptx",
+        "modules/02-rag-chunking/02-Week2-RAG-Chunking.pptx",
+        "modules/03-mcp-tools/03-Week3-MCP-Tools.pptx",
+        "modules/04-ai-agent/04-Week4-AI-Agents.pptx",
+        "modules/05-workflow-hitl/05-Week5-Workflow-HITL.pptx",
+        "modules/06-cronjobs-automation/06-Week6-Cronjobs-Automation.pptx",
+        "modules/07-ai-evals/07-Week7-AI-Evals.pptx",
     ]
     for rel in decks:
         p = ROOT / rel
@@ -39,7 +39,7 @@ def verify_pptx_decks() -> None:
 
 
 def verify_week1() -> None:
-    mod = load_module("w1_demo", "week-01-llm-gateway/demo/app.py")
+    mod = load_module("w1_demo", "modules/01-llm-gateway/demo/app.py")
     with tempfile.TemporaryDirectory() as td:
         mod.DB_PATH = pathlib.Path(td) / "w1.db"
         mod.init_db()
@@ -58,7 +58,7 @@ def verify_week1() -> None:
 
 
 def verify_week2() -> None:
-    mod = load_module("w2_demo", "week-02-rag-chunking/demo/app.py")
+    mod = load_module("w2_demo", "modules/02-rag-chunking/demo/app.py")
     c = TestClient(mod.app)
     assert c.get("/health").status_code == 200 and c.get("/").status_code == 200
     p_sec = c.post("/rag/chunk-preview", json={"strategy": "section"}).json()
@@ -72,7 +72,7 @@ def verify_week2() -> None:
 
 
 def verify_week3() -> None:
-    mod = load_module("w3_demo", "week-03-mcp-tools/demo/app.py")
+    mod = load_module("w3_demo", "modules/03-mcp-tools/demo/app.py")
     with tempfile.TemporaryDirectory() as td:
         mod.AUDIT_LOG = pathlib.Path(td) / "audit.jsonl"
         mod._tickets.clear()
@@ -89,7 +89,7 @@ def verify_week3() -> None:
 
 
 def verify_week4() -> None:
-    mod = load_module("w4_demo", "week-04-ai-agent/demo/app.py")
+    mod = load_module("w4_demo", "modules/04-ai-agent/demo/app.py")
     mod._sessions.clear()
     c = TestClient(mod.app)
     assert c.get("/health").status_code == 200 and c.get("/").status_code == 200
@@ -103,7 +103,7 @@ def verify_week4() -> None:
 
 
 def verify_week5() -> None:
-    mod = load_module("w5_demo", "week-05-workflow-hitl/demo/app.py")
+    mod = load_module("w5_demo", "modules/05-workflow-hitl/demo/app.py")
     with tempfile.TemporaryDirectory() as td:
         mod.DB_PATH = pathlib.Path(td) / "w5.db"
         c = TestClient(mod.app)
@@ -119,7 +119,7 @@ def verify_week5() -> None:
 
 
 def verify_week6() -> None:
-    mod = load_module("w6_demo", "week-06-cronjobs-automation/demo/app.py")
+    mod = load_module("w6_demo", "modules/06-cronjobs-automation/demo/app.py")
     with tempfile.TemporaryDirectory() as td:
         mod.DB_PATH = pathlib.Path(td) / "w6.db"
         c = TestClient(mod.app)
@@ -134,7 +134,7 @@ def verify_week6() -> None:
 
 
 def verify_week7() -> None:
-    mod = load_module("w7_demo", "week-07-ai-evals/demo/app.py")
+    mod = load_module("w7_demo", "modules/07-ai-evals/demo/app.py")
     with tempfile.TemporaryDirectory() as td:
         mod.DB_PATH = pathlib.Path(td) / "w7.db"
         c = TestClient(mod.app)

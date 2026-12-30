@@ -2,7 +2,7 @@
 
 **Estimated time:** 2 to 4 hours  
 **Submission branch:** `submit/week-06-<your-name>`  
-**Working folder:** `week-06-cronjobs-automation/assignment/starter/`
+**Working folder:** `modules/06-cronjobs-automation/assignment/starter/`
 
 ## Tasks
 1. **TODO 1: Idempotency Guard** using `job_key = f"daily-digest-{req.run_date}"` so duplicate runs return `status="skipped_idempotent"`.
@@ -12,5 +12,5 @@
 
 ## Verify Locally
 ```powershell
-uv run pytest week-06-cronjobs-automation/assignment/starter/test_cronjob.py -v
+uv run pytest modules/06-cronjobs-automation/assignment/starter/test_cronjob.py -v
 ```

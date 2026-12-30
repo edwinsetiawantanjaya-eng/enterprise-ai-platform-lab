@@ -2,7 +2,7 @@
 
 **Estimated time:** 2 to 4 hours  
 **Submission branch:** `submit/week-05-<your-name>`  
-**Working folder:** `week-05-workflow-hitl/assignment/starter/`
+**Working folder:** `modules/05-workflow-hitl/assignment/starter/`
 
 ## Tasks
 1. **TODO 1: Parse YAML & Pause at Gate** (`POST /runs/start` loads `incident_escalation.yaml`, runs pre-gate steps, stops with `status="waiting_approval"`).
@@ -12,5 +12,5 @@
 
 ## Verify Locally
 ```powershell
-uv run pytest week-05-workflow-hitl/assignment/starter/test_workflow.py -v
+uv run pytest modules/05-workflow-hitl/assignment/starter/test_workflow.py -v
 ```

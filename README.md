@@ -51,14 +51,14 @@ Shared dummy case study across all modules: **Internal IT Helpdesk Assistant** (
 
 | Week | Module | Demo Port | Core Engineering Concepts | Status |
 | :--- | :--- | :--- | :--- | :--- |
-| **Week 0** | [`00-kickoff/`](00-kickoff/) | - | Prototype vs. Enterprise AI, Target Architecture, Git PR Workflow | Ready |
-| **Week 1** | [`week-01-llm-gateway/`](week-01-llm-gateway/) | `:8010` | OpenAI-compatible proxy, virtual keys (`sk-ai-*`), RPM limits, token budgets, auto-fallback, SQLite WAL telemetry | Ready |
-| **Week 2** | [`week-02-rag-chunking/`](week-02-rag-chunking/) | `:8011` | Fixed vs. section chunking, overlap, BM25 + Dense Hybrid RRF, metadata filters, grounded citations | Ready |
-| **Week 3** | [`week-03-mcp-tools/`](week-03-mcp-tools/) | `:8012` | JSON schema tool calling, mini MCP server, `SKILL.md`, JSONL audit logging | Ready |
-| **Week 4** | [`week-04-ai-agent/`](week-04-ai-agent/) | `:8013` | ReAct loop (`Think -> Act -> Observe`), short-term memory, max-step guardrails, scope refusal | Ready |
-| **Week 5** | [`week-05-workflow-hitl/`](week-05-workflow-hitl/) | `:8014` | Declarative YAML pipelines, SQLite state persistence, pause/resume Human-in-the-Loop approval gates | Ready |
-| **Week 6** | [`week-06-cronjobs-automation/`](week-06-cronjobs-automation/) | `:8015` | Unattended scheduled AI jobs, idempotency keys, bounded retries, daily digest reports | Ready |
-| **Week 7** | [`week-07-ai-evals/`](week-07-ai-evals/) | `:8016` | Golden datasets (JSONL), retrieval metrics (`Hit@K`, `MRR`), groundedness checks, CI release gates | Ready |
+| **Week 0** | [`modules/00-kickoff/`](modules/00-kickoff/) | - | Prototype vs. Enterprise AI, Target Architecture, Git PR Workflow | Ready |
+| **Week 1** | [`modules/01-llm-gateway/`](modules/01-llm-gateway/) | `:8010` | OpenAI-compatible proxy, virtual keys (`sk-ai-*`), RPM limits, token budgets, auto-fallback, SQLite WAL telemetry | Ready |
+| **Week 2** | [`modules/02-rag-chunking/`](modules/02-rag-chunking/) | `:8011` | Fixed vs. section chunking, overlap, BM25 + Dense Hybrid RRF, metadata filters, grounded citations | Ready |
+| **Week 3** | [`modules/03-mcp-tools/`](modules/03-mcp-tools/) | `:8012` | JSON schema tool calling, mini MCP server, `SKILL.md`, JSONL audit logging | Ready |
+| **Week 4** | [`modules/04-ai-agent/`](modules/04-ai-agent/) | `:8013` | ReAct loop (`Think -> Act -> Observe`), short-term memory, max-step guardrails, scope refusal | Ready |
+| **Week 5** | [`modules/05-workflow-hitl/`](modules/05-workflow-hitl/) | `:8014` | Declarative YAML pipelines, SQLite state persistence, pause/resume Human-in-the-Loop approval gates | Ready |
+| **Week 6** | [`modules/06-cronjobs-automation/`](modules/06-cronjobs-automation/) | `:8015` | Unattended scheduled AI jobs, idempotency keys, bounded retries, daily digest reports | Ready |
+| **Week 7** | [`modules/07-ai-evals/`](modules/07-ai-evals/) | `:8016` | Golden datasets (JSONL), retrieval metrics (`Hit@K`, `MRR`), groundedness checks, CI release gates | Ready |
 
 ---
 
@@ -82,10 +82,10 @@ uv sync --dev
 ### 2. Run Any Weekly Live Demo
 ```powershell
 # Example: Week 01 (http://127.0.0.1:8010)
-.\week-01-llm-gateway\demo\run.ps1
+.\modules\01-llm-gateway\demo\run.ps1
 
 # Example: Week 02 (http://127.0.0.1:8011)
-.\week-02-rag-chunking\demo\run.ps1
+.\modules\02-rag-chunking\demo\run.ps1
 ```
 
 ### 3. Verify All 7 Modules + 8 PPTX Decks
@@ -108,9 +108,9 @@ uv run python shared/verify_all_demos.py
    ```powershell
    git checkout -b submit/week-01-<your-name>
    ```
-3. Implement the `TODO` items inside `week-XX-<topic>/assignment/starter/`.
+3. Implement the `TODO` items inside `modules/XX-<topic>/assignment/starter/`.
 4. Verify acceptance tests locally:
    ```powershell
-   uv run pytest week-01-llm-gateway/assignment/starter/test_gateway.py -v
+   uv run pytest modules/01-llm-gateway/assignment/starter/test_gateway.py -v
    ```
 5. Push your branch and open a **Pull Request** targeting `main` (PRs are reviewed and demoed live, not merged into `main`).

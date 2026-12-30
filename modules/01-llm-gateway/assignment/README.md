@@ -2,7 +2,7 @@
 
 **Estimated time:** 2 to 4 hours  
 **Submission branch:** `submit/week-01-<your-name>`  
-**Working folder:** `week-01-llm-gateway/assignment/starter/`
+**Working folder:** `modules/01-llm-gateway/assignment/starter/`
 
 ## Objective
 Implement the core governance layer of an OpenAI-compatible LLM Gateway inside `starter/app.py` without modifying `test_gateway.py`.
@@ -10,7 +10,7 @@ Implement the core governance layer of an OpenAI-compatible LLM Gateway inside `
 ## Tasks
 
 1. **TODO 1: Virtual Key Auth & Token Budget Check**
-   - Validate `Authorization: Bearer <virtual_key>` against `week-01-llm-gateway/data/virtual_keys.json`.
+   - Validate `Authorization: Bearer <virtual_key>` against `modules/01-llm-gateway/data/virtual_keys.json`.
    - Return `HTTP 401` if the header is missing or the key is unknown.
    - Sum previously used tokens from SQLite for that key. Return `HTTP 429` if `used_tokens >= token_budget`.
 
@@ -28,7 +28,7 @@ Implement the core governance layer of an OpenAI-compatible LLM Gateway inside `
 
 ## How to Verify Locally
 ```powershell
-uv run pytest week-01-llm-gateway/assignment/starter/test_gateway.py -v
+uv run pytest modules/01-llm-gateway/assignment/starter/test_gateway.py -v
 ```
 
 ## How to Submit
@@ -36,8 +36,8 @@ uv run pytest week-01-llm-gateway/assignment/starter/test_gateway.py -v
 git checkout main
 git pull origin main
 git checkout -b submit/week-01-<your-name>
-# complete TODOs in week-01-llm-gateway/assignment/starter/app.py
-git add week-01-llm-gateway/assignment/starter/app.py
+# complete TODOs in modules/01-llm-gateway/assignment/starter/app.py
+git add modules/01-llm-gateway/assignment/starter/app.py
 git commit -m "feat(week-01): implement gateway auth, fallback, and logging"
 git push -u origin submit/week-01-<your-name>
 ```

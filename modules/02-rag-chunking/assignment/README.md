@@ -2,7 +2,7 @@
 
 **Estimated time:** 2 to 4 hours  
 **Submission branch:** `submit/week-02-<your-name>`  
-**Working folder:** `week-02-rag-chunking/assignment/starter/`
+**Working folder:** `modules/02-rag-chunking/assignment/starter/`
 
 ## Tasks
 1. **TODO 1: Fixed & Section Chunking** in `starter/app.py` (`chunk_fixed`, `chunk_section`).
@@ -12,5 +12,5 @@
 
 ## Verify Locally
 ```powershell
-uv run pytest week-02-rag-chunking/assignment/starter/test_rag.py -v
+uv run pytest modules/02-rag-chunking/assignment/starter/test_rag.py -v
 ```

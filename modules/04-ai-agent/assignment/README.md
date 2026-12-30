@@ -2,7 +2,7 @@
 
 **Estimated time:** 2 to 4 hours  
 **Submission branch:** `submit/week-04-<your-name>`  
-**Working folder:** `week-04-ai-agent/assignment/starter/`
+**Working folder:** `modules/04-ai-agent/assignment/starter/`
 
 ## Tasks
 1. **TODO 1: ReAct Tool Loop** calling ticket lookup and SOP search based on user input, returning a structured `trace`.
@@ -12,5 +12,5 @@
 
 ## Verify Locally
 ```powershell
-uv run pytest week-04-ai-agent/assignment/starter/test_agent.py -v
+uv run pytest modules/04-ai-agent/assignment/starter/test_agent.py -v
 ```
